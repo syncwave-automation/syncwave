@@ -54,16 +54,20 @@ npm run dev -- -p 3344
 
 ## 5. Production build
 
-To build an optimized production version and run it:
+The site is configured for **static export** (`output: "export"` in
+`next.config.ts`) — there is no server at runtime, just plain HTML/CSS/JS.
 
 ```bash
 npm run build
-npm start
 ```
 
-This serves the built site at **http://localhost:3000** (or `-p <port>` as
-above). Every page is statically generated, so `npm run build` is also the
-fastest way to catch any content/type errors before deploying.
+This writes the full static site to the `out/` folder. `npm run build` is
+also the fastest way to catch any content/type errors before deploying.
+To preview the exported output locally:
+
+```bash
+npx serve out
+```
 
 ## 6. Lint
 
@@ -101,6 +105,34 @@ public/
 
 ## Deploying
 
-This is a standard Next.js app, so it deploys to Vercel, Netlify, or any
-Node host that can run `npm run build && npm start`. No environment
-variables or external services are required for the current feature set.
+The site builds to a static `out/` folder (see above), so it deploys to any
+static host — Cloudflare Pages, Netlify, GitHub Pages, S3, etc. No
+environment variables or backend services are required.
+
+### Cloudflare Pages
+
+**Option A — connect the Git repo (recommended):**
+
+1. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, and pick this repository.
+2. Build settings:
+   - **Framework preset:** Next.js (Static HTML Export) — or just set the fields manually:
+   - **Build command:** `npm run build`
+   - **Build output directory:** `out`
+3. Save and deploy. Every push to `main` will auto-deploy; pull requests get preview URLs.
+
+**Option B — deploy from the CLI with Wrangler:**
+
+```bash
+npm run build
+npx wrangler login          # once, opens a browser to authenticate
+npx wrangler pages deploy out --project-name=syncwave
+```
+
+(`wrangler pages deploy` will offer to create the Pages project on first run
+if `syncwave` doesn't exist yet.)
+
+### Custom domain
+
+Once deployed, attach `syncwaveautomation.com` (or whichever domain) under
+the Pages project's **Custom domains** tab — Cloudflare handles DNS and TLS
+automatically if the domain's nameservers are already on Cloudflare.
